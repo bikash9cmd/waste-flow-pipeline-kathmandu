@@ -79,6 +79,8 @@ def drop_off_access(pts: pd.DataFrame, facilities: pd.DataFrame) -> pd.DataFrame
 
     Straight line, not walking distance: it is a lower bound, which is the honest
     direction to err in when the headline is "most people are far from one".
+    With no active drop-off there is nothing to measure to: the median is missing (NaN,
+    NULL in gold), not infinite, and the quality gate blocks the release.
     """
     f = facilities[(facilities["kind"] == "drop_off") & facilities["active"]]
     px, py = geo.to_metres(pts["lon"].to_numpy(), pts["lat"].to_numpy())
@@ -91,7 +93,8 @@ def drop_off_access(pts: pd.DataFrame, facilities: pd.DataFrame) -> pd.DataFrame
     p = pts.assign(d=d)
     for gid, grp in p.groupby("gers_id"):
         w = grp["weight"].to_numpy()
-        row = {"gers_id": gid, "nearest_drop_off_m_median": _wq(grp["d"].to_numpy(), w, 0.5)}
+        median = _wq(grp["d"].to_numpy(), w, 0.5)
+        row = {"gers_id": gid, "nearest_drop_off_m_median": median if np.isfinite(median) else np.nan}
         for r in config.ACCESS_RADII_M:
             row[f"share_within_{r}m"] = float(w[grp["d"].to_numpy() <= r].sum() / max(1e-9, w.sum()))
         rows.append(row)

@@ -13,8 +13,9 @@ Each row says what the pipeline does and which test proves it. "Last good" means
 | **Row groups without statistics** | Treated as "may overlap" and read; correct, just slower | none | `test_row_group_without_statistics_is_read_not_skipped` |
 | **Waste facilities collapse** (a conflation change drops most OSM points) | More than a 30% drop in active facilities blocks the release | block | `test_facility_collapse_blocks_and_keeps_last_good` |
 | **No waste facilities at all** | Blocks in silver | block | same |
+| **Every recycling drop-off disappears** but bins and collectors remain (too few to trip the 30% rule, or a first release with nothing to compare) | No active drop-off blocks the release; `drop_off_access` reports a missing median, never `inf` | block | `test_release_with_bins_but_no_drop_offs_is_not_published` |
 | **The road graph splits** (an edit disconnects the landfill road) | Snapping uses the largest component only; if the gate is >500 m from it, block; if >2% of people can't reach a road, warn | block / warn | `test_landfill_snaps_past_the_unconnected_service_road` |
-| **Haul distances come out absurd** | Any local government outside 5-80 km blocks | block | gold checks |
+| **Haul distances come out absurd** | Any local government outside 5-80 km blocks | block | `test_each_municipality_check_blocks` |
 | **Tonnage isn't conserved** (a join drops a municipality) | Tonnes must sum to 1,400 ± 1 | block | `test_end_to_end_publishes` |
 | **The census pieces disagree** (Kathmandu's municipalities sum 2.7% under the district) | Warn every run; use the municipal figures | warn | `test_population_uses_census_and_shares_the_residual` |
 | **HRSL and census disagree by >1.5x for a municipality** | Warn (KMC, Dakshinkali, Shankharapur today) | warn | same |

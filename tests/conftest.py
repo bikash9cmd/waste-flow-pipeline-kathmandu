@@ -61,7 +61,7 @@ def _write(path: Path, rows: list[dict], schema: pa.Schema | None = None, far_ro
 
 
 def make_release(root: Path, release: str, *, rekey: bool = False, facilities: bool = True,
-                 drop_mahalaxmi: bool = False, landfill_id: str | None = None) -> None:
+                 drop_offs: bool = True, drop_mahalaxmi: bool = False, landfill_id: str | None = None) -> None:
     base = root / "release" / release
 
     # divisions
@@ -131,6 +131,8 @@ def make_release(root: Path, release: str, *, rekey: bool = False, facilities: b
             ("waste_basket", None, "n7682014471@1"),
             ("waste_disposal", None, "n2027904884@3"),
         ]):
+            if not drop_offs and cls == "recycling":
+                continue
             p = shapely.Point(cx + 0.005 * k, cy)
             infra.append({"id": _uid("infra", tag, k), "geometry": shapely.to_wkb(p), "bbox": _bbox(p),
                           "names": _names(name), "subtype": "waste_management", "class": cls,
@@ -157,6 +159,9 @@ def make_release(root: Path, release: str, *, rekey: bool = False, facilities: b
                        "sources": [{"dataset": "meta", "record_id": str(1000 + k)}]})
     if not facilities:
         places = places[3:5]
+    elif not drop_offs:
+        places = [p for p in places if p["taxonomy"]["primary"] != "recycling_center"
+                  and "Recycl" not in p["names"]["primary"]]
     _write(base / "theme=places/type=place/part-0.parquet", places)
 
 
