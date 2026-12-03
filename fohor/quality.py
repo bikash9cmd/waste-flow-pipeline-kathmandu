@@ -50,6 +50,12 @@ def gold_checks(gold: dict[str, pd.DataFrame], previous_gold: dict[str, pd.DataF
     active = int(reg["active"].sum())
     if active == 0:
         issues.append(_issue("facilities_active", "block", "no active facilities"))
+    drop_offs = int(reg.loc[reg["kind"] == "drop_off", "active"].sum())
+    if active and not drop_offs:
+        # Drop-offs are a minority of facilities, so losing all of them need not trip
+        # facility_drop, and a first release has nothing to compare with.
+        issues.append(_issue("drop_offs_active", "block",
+                             "no active recycling drop-offs; drop_off_access would say nobody is near one"))
     if previous_gold is not None and "facility_registry" in previous_gold:
         before = int(previous_gold["facility_registry"]["active"].sum())
         if before and (before - active) / before > MAX_FACILITY_DROP:
